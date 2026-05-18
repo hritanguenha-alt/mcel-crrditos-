@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#E8001D"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="MCEL"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>MCEL Créditos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #E8001D;
+    --red-dark: #b0001a;
+    --red-glow: rgba(232,0,29,0.18);
+    --bg: #0c0c0c;
+    --surface: #171717;
+    --surface2: #212121;
+    --border: #2c2c2c;
+    --text: #f2f2f2;
+    --muted: #5a5a5a;
+    --muted2: #888;
+    --green: #00d47e;
+    --yellow: #ffc840;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    height: 100dvh;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* STATUS BAR SPACE */
+  .status-bar {
+    height: calc(var(--safe-top) + 8px);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .app-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--red);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 16px var(--red-glow);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1;
+  }
+
+  .brand-text p {
+    font-size: 10px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .icon-btn:active { transform: scale(0.92); background: var(--surface2); }
+
+  /* HERO STATS */
+  .hero {
+    padding: 8px 20px 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .stat-pill::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .stat-pill.total::after { background: var(--muted); }
+  .stat-pill.avail::after { background: var(--green); }
+  .stat-pill.used-s::after { background: var(--red); }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat-num.g { color: var(--green); }
+  .stat-num.r { color: var(--red); }
+  .stat-num.w { color: var(--text); }
+
+  .stat-lbl {
+    font-size: 9px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 4px;
+  }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* FILTER CHIPS */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-top: 4px;
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .chip.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    box-shadow: 0 2px 12px var(--red-glow);
+  }
+
+  .chip:active { transform: scale(0.95); }
+
+  /* SECTION HEADER */
+  .sec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .sec-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .text-btn {
+    font-size: 11px;
+    color: var(--red);
+    font-family: 'DM Mono', monospace;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: opacity 0.2s;
+  }
+  .text-btn:active { opacity: 0.6; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .empty .big { font-size: 42px; display: block; margin-bottom: 12px; filter: grayscale(0.3); }
+
+  /* CREDIT CARD */
+  .credit-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    transition: all 0.25s;
+    animation: fadeSlide 0.3s ease forwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .credit-item.is-used {
+    opacity: 0.4;
+    border-style: dashed;
+  }
+
+  .credit-item.is-used .code-val {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .item-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .item-dot.ok  { background: rgba(0,212,126,0.12); }
+  .item-dot.done { background: rgba(90,90,90,0.15); }
+  .item-dot.red-dot { background: var(--red-glow); }
+
+  .item-body { flex: 1; min-width: 0; }
+
+  .code-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .badges {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+  }
+
+  .b-valor { background: rgba(255,200,64,0.12); color: var(--yellow); }
+  .b-ok    { background: rgba(0,212,126,0.1);  color: var(--green); }
+  .b-used  { background: rgba(90,90,90,0.12);  color: var(--muted2); }
+  .b-date  { background: var(--surface2); color: var(--muted); }
+
+  .item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .act-btn {
+    border: none;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 9px;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+
+  .act-btn:active { transform: scale(0.93); }
+
+  .a-use  { background: rgba(0,212,126,0.13); color: var(--green); }
+  .a-use:active  { background: rgba(0,212,126,0.25); }
+  .a-copy { background: var(--surface2); color: var(--text); }
+  .a-copy:active { background: var(--border); }
+  .a-del  { background: rgba(232,0,29,0.1); color: var(--red); }
+  .a-del:active  { background: rgba(232,0,29,0.2); }
+
+  /* BOTTOM SHEET INPUT */
+  .bottom-bar {
+    flex-shrink: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    padding-bottom: calc(14px + var(--safe-bottom));
+    position: relative;
+    z-index: 10;
+  }
+
+  .input-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"], input[type="number"] {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--red);
+  }
+
+  input#codigo { flex: 1; letter-spacing: 1.5px; min-width: 0; }
+  input#valor  { width: 80px; flex-shrink: 0; }
+
+  .add-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    padding: 11px 0;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    box-shadow: 0 4px 20px var(--red-glow);
+    letter-spacing: 0.3px;
+  }
+
+  .add-btn:active { transform: scale(0.98); background: var(--red-dark); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: calc(90px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 10px 18px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all 0.28s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-sheet {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    padding: 24px 24px calc(24px + var(--safe-bottom));
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(.34,1.1,.64,1);
+  }
+
+  .modal-overlay.open .modal-sheet {
+    transform: translateY(0);
+  }
+
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+
+  .modal-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--red);
+    margin-bottom: 6px;
+    word-break: break-all;
+  }
+
+  .modal-meta {
+    font-size: 12px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 24px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .modal-btn:active { transform: scale(0.97); }
+
+  .mb-copy { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .mb-use  { background: rgba(0,212,126,0.15); color: var(--green); }
+  .mb-del  { background: rgba(232,0,29,0.1); color: var(--red); }
+  .mb-cancel { background: transparent; color: var(--muted2); font-size: 14px; }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    background: linear-gradient(135deg, var(--red-dark), var(--red));
+    margin: 0 20px 14px;
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeSlide 0.4s ease;
+  }
+
+  .install-banner .ib-text { flex: 1; }
+  .install-banner .ib-title { font-size: 13px; font-weight: 700; }
+  .install-banner .ib-sub { font-size: 11px; opacity: 0.8; font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  .ib-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .ib-btn:active { background: rgba(255,255,255,0.3); }
+
+  .ib-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  #installBanner { display: none; }
+</style>
+</head>
+<body>
+
+<div class="status-bar"></div>
+
+<div class="topbar">
+  <div class="app-brand">
+    <div class="brand-icon">📱</div>
+    <div class="brand-text">
+      <h1>MCEL Créditos</h1>
+      <p>Gestão de recargas</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="icon-btn" onclick="clearUsed()" title="Apagar usados">🗑</div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <span style="font-size:24px">📲</span>
+  <div class="ib-text">
+    <div class="ib-title">Instalar App</div>
+    <div class="ib-sub">Adicionar ao ecrã inicial</div>
+  </div>
+  <button class="ib-btn" id="installBtn">Instalar</button>
+  <button class="ib-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<div class="hero">
+  <div class="stats-row">
+    <div class="stat-pill total">
+      <div class="stat-num w" id="statTotal">0</div>
+      <div class="stat-lbl">Total</div>
+    </div>
+    <div class="stat-pill avail">
+      <div class="stat-num g" id="statAvail">0</div>
+      <div class="stat-lbl">Disponíveis</div>
+    </div>
+    <div class="stat-pill used-s">
+      <div class="stat-num r" id="statUsed">0</div>
+      <div class="stat-lbl">Usados</div>
+    </div>
+  </div>
+</div>
+
+<div class="scroll-area">
+  <div class="filter-row">
+    <div class="chip active" onclick="setFilter('all',this)">Todos</div>
+    <div class="chip" onclick="setFilter('pending',this)">Disponíveis</div>
+    <div class="chip" onclick="setFilter('used',this)">Usados</div>
+  </div>
+
+  <div class="sec-header">
+    <span class="sec-title" id="secTitle">Códigos</span>
+    <button class="text-btn" onclick="clearUsed()">Limpar usados</button>
+  </div>
+
+  <div id="list"></div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- BOTTOM INPUT -->
+<div class="bottom-bar">
+  <div class="input-card">
+    <div class="input-row">
+      <input type="text" id="codigo" placeholder="Código de recarga..." inputmode="numeric"/>
+      <input type="number" id="valor" placeholder="MT" min="1" inputmode="numeric"/>
+    </div>
+    <button class="add-btn" onclick="addCode()">+ Guardar Código</button>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Detalhes do Código</div>
+    <div class="modal-code" id="mCode"></div>
+    <div class="modal-meta" id="mMeta"></div>
+    <div class="modal-actions">
+      <button class="modal-btn mb-copy" onclick="modalCopy()">📋 Copiar Código</button>
+      <button class="modal-btn mb-use" id="mUseBtn" onclick="modalUse()">✔ Marcar como Usado</button>
+      <button class="modal-btn mb-del" onclick="modalDelete()">🗑 Eliminar</button>
+      <button class="modal-btn mb-cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- STATE ----
+  let codes = JSON.parse(localStorage.getItem('mcel_codes') || '[]');
+  let filter = 'all';
+  let activeId = null;
+  let deferredPrompt = null;
+
+  function save() { localStorage.setItem('mcel_codes', JSON.stringify(codes)); }
+
+  // ---- TOAST ----
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ---- FILTER ----
+  function setFilter(f, el) {
+    filter = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+
+  // ---- ADD ----
+  function addCode() {
+    const codeEl = document.getElementById('codigo');
+    const valEl  = document.getElementById('valor');
+    const code   = codeEl.value.trim();
+    const val    = valEl.value.trim();
+
+    if (!code) { toast('⚠️ Insere o código!'); codeEl.focus(); return; }
+    if (codes.find(c => c.code === code)) { toast('⚠️ Código já existe!'); return; }
+
+    codes.unshift({
+      id: Date.now(),
+      code,
+      valor: val ? parseInt(val) : null,
+      used: false,
+      date: new Date().toLocaleDateString('pt-MZ')
+    });
+
+    save();
+    codeEl.value = '';
+    valEl.value  = '';
+    codeEl.blur();
+    render();
+    toast('✅ Código guardado!');
+  }
+
+  // ---- ACTIONS ----
+  function markUsed(id) {
+    const c = codes.find(c => c.id === id);
+    if (c) { c.used = true; save(); render(); toast('✔ Marcado como usado'); }
+  }
+
+  function deleteCode(id) {
+    codes = codes.filter(c => c.id !== id);
+    save(); render(); toast('🗑 Eliminado');
+  }
+
+  function copyCode(code) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(() => toast('📋 Código copiado!')).catch(() => toast('❌ Erro ao copiar'));
+    } else {
+      const el = document.createElement('textarea');
+      el.value = code; document.body.appendChild(el); el.select();
+      document.execCommand('copy'); document.body.removeChild(el);
+      toast('📋 Copiado!');
+    }
+  }
+
+  function clearUsed() {
+    const n = codes.filter(c => c.used).length;
+    codes = codes.filter(c => !c.used);
+    save(); render();
+    toast(n > 0 ? `🗑 ${n} código(s) removido(s)` : 'Sem códigos usados');
+  }
+
+  // ---- MODAL ----
+  function openModal(id) {
+    const c = codes.find(x => x.id === id);
+    if (!c) return;
+    activeId = id;
+    document.getElementById('mCode').textContent = c.code;
+    const meta = [c.valor ? `${c.valor} MT` : '', c.date, c.used ? 'USADO' : 'DISPONÍVEL'].filter(Boolean).join('  ·  ');
+    document.getElementById('mMeta').textContent = meta;
+    const useBtn = document.getElementById('mUseBtn');
+    useBtn.style.display = c.used ? 'none' : '';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('open');
+      activeId = null;
+    }
+  }
+
+  function modalCopy()   { if (activeId) { const c = codes.find(x => x.id === activeId); if(c) copyCode(c.code); } closeModal(); }
+  function modalUse()    { if (activeId) markUsed(activeId); closeModal(); }
+  function modalDelete() { if (activeId) deleteCode(activeId); closeModal(); }
+
+  // ---- RENDER ----
+  function render() {
+    const total   = codes.length;
+    const pending = codes.filter(c => !c.used).length;
+    const used    = codes.filter(c => c.used).length;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statAvail').textContent = pending;
+    document.getElementById('statUsed').textContent  = used;
+
+    const filtered = filter === 'all'     ? codes :
+                     filter === 'pending' ? codes.filter(c => !c.used) :
+                     codes.filter(c => c.used);
+
+    const labels = { all: `Todos (${total})`, pending: `Disponíveis (${pending})`, used: `Usados (${used})` };
+    document.getElementById('secTitle').textContent = labels[filter];
+
+    const list = document.getElementById('list');
+
+    if (filtered.length === 0) {
+      const msgs = {
+        all:     ['📭', 'Nenhum código guardado ainda.\nAdiciona o primeiro código em baixo!'],
+        pending: ['✅', 'Nenhum código disponível.\nTodos os códigos foram usados.'],
+        used:    ['🎉', 'Nenhum código usado ainda.']
+      };
+      const [em, txt] = msgs[filter];
+      list.innerHTML = `<div class="empty"><span class="big">${em}</span>${txt.replace('\n','<br>')}</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(c => `
+      <div class="credit-item ${c.used ? 'is-used' : ''}" onclick="openModal(${c.id})">
+        <div class="item-dot ${c.used ? 'done' : 'ok'}">${c.used ? '✔' : '📶'}</div>
+        <div class="item-body">
+          <div class="code-val">${c.code}</div>
+          <div class="badges">
+            ${c.valor ? `<span class="badge b-valor">${c.valor} MT</span>` : ''}
+            <span class="badge ${c.used ? 'b-used' : 'b-ok'}">${c.used ? 'Usado' : 'Disponível'}</span>
+            <span class="badge b-date">${c.date}</span>
+          </div>
+        </div>
+        <div class="item-actions" onclick="event.stopPropagation()">
+          ${!c.used ? `<button class="act-btn a-use" onclick="markUsed(${c.id})">✔ Usar</button>` : ''}
+          <button class="act-btn a-copy" onclick="copyCode('${c.code}')">📋</button>
+          <button class="act-btn a-del"  onclick="deleteCode(${c.id})">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ---- KEYBOARD ----
+  document.getElementById('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') addCode(); });
+  document.getElementById('valor').addEventListener('keydown',  e => { if (e.key === 'Enter') addCode(); });
+
+  // ---- PWA INSTALL ----
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!localStorage.getItem('install_dismissed')) {
+      document.getElementById('installBanner').style.display = 'flex';
+    }
+  });
+
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBanner').style.display = 'none';
+    if (outcome === 'accepted') toast('🎉 App instalada!');
+  });
+
+  function dismissInstall() {
+    localStorage.setItem('install_dismissed', '1');
+    document.getElementById('installBanner').style.display = 'none';
+  }
+
+  window.addEventListener('appinstalled', () => toast('🎉 App instalada com sucesso!'));
+
+  // ---- SERVICE WORKER ----
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  }
+
+  render();
+</script>
+</body>
+</html>
